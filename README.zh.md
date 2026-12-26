@@ -67,6 +67,7 @@ dsh plugin --profile web add dsh-preview
     viewportWidth: 1280
     viewportHeight: 800
     navigationTimeoutMs: 15000
+    operationTimeoutMs: 30000
     actionTimeoutMs: 5000
     screenshotDir: .dsh-preview
     maxReadChars: 20000
@@ -87,6 +88,7 @@ dsh plugin --profile web add dsh-preview
 - 无头渲染与真实桌面浏览器有差异：指针锁定、部分 GPU 路径、系统对话框行为不同。内置技能会让 agent 在相关时主动说明。
 - 暂无视觉描述：截图给人看，机器验证走 `browser_read`/`browser_console`。通过你现有 dsh 模型路由做"截图→文字描述"在路线图上。
 - 每个 dsh 进程共享一个浏览器进程；页面开销很低，但并行 agent 共用它。
+- 单个共享浏览器步骤超过 `operationTimeoutMs`（例如 `newPage` 卡住）会回收浏览器：之前打开的页面会失效，调用会说明已回收，便于 agent 重试。
 
 ## 本地开发
 
