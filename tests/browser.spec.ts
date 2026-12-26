@@ -233,6 +233,15 @@ describe('BrowserManager hard step timeouts', () => {
     expect(launch).toHaveBeenCalledTimes(2)
   })
 
+  it('reads the page title through the manager', async () => {
+    const browser = createBrowser()
+    const { manager } = createManager([browser])
+    const signal = new AbortController().signal
+
+    const tracked = await manager.open('http://127.0.0.1:1/health', 1000, signal)
+    await expect(manager.title(tracked.id, signal)).resolves.toBe('Fake page')
+  })
+
   it('releases a caller on tool abort without recycling a browser whose step later finishes', async () => {
     let resolvePage: (page: FakePage) => void = () => {}
     const pendingPage = new Promise<FakePage>((resolve) => { resolvePage = resolve })

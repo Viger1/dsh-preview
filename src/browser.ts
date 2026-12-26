@@ -284,10 +284,11 @@ export class BrowserManager {
   /**
    * Await one structural Playwright step under a hard limit.
    *
-   * `launch`, `newContext`, `newPage` and `title` can wait indefinitely on an
-   * unresponsive shared browser, and the tool scheduler only applies its own
-   * timeout after the tool promise settles. Racing a timer here frees the
-   * caller at the limit and recycles the browser generation that owns the step.
+   * `launch`, `newContext`, `newPage`, `title` and the failed-load `page.close()`
+   * cleanup can wait indefinitely on an unresponsive shared browser, and the
+   * tool scheduler only applies its own timeout after the tool promise settles.
+   * Racing a timer here frees the caller at the limit and recycles the browser
+   * generation that owns the step.
    *
    * An abort settles this caller promptly but leaves the hard timer armed: a
    * mere cancellation must not recycle a browser other sessions are using,
