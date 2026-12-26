@@ -51,6 +51,8 @@ export interface Config {
   viewportHeight: number
   /** Navigation timeout for `browser_open`, in milliseconds. */
   navigationTimeoutMs: number
+  /** Hard limit for one shared-browser step Playwright does not time bound, in milliseconds. */
+  operationTimeoutMs: number
   /** Per-action timeout for `browser_interact`, in milliseconds. */
   actionTimeoutMs: number
   /** Directory screenshots are written to, resolved against the working directory. */
@@ -72,6 +74,7 @@ export const Config: z<Config> = z.object({
   viewportWidth: z.number().default(1280),
   viewportHeight: z.number().default(800),
   navigationTimeoutMs: z.number().default(15000),
+  operationTimeoutMs: z.number().default(30000),
   actionTimeoutMs: z.number().default(5000),
   screenshotDir: z.string().default('.dsh-preview'),
   maxReadChars: z.number().default(20000),
@@ -138,6 +141,7 @@ export function apply(ctx: Context, config: Config): void {
     viewportWidth: config.viewportWidth,
     viewportHeight: config.viewportHeight,
     maxConsoleMessages: config.maxConsoleMessages,
+    operationTimeoutMs: config.operationTimeoutMs,
   })
   const servers = new StaticServers()
   ctx.effect(() => async () => {
@@ -194,7 +198,7 @@ export function apply(ctx: Context, config: Config): void {
     async execute(args, exec) {
       const resolved = await resolveTarget(args.target, config.allowedHosts, servers)
       const tracked = await manager.open(resolved.url, config.navigationTimeoutMs, exec.signal)
-      const title = await tracked.page.title()
+      const title = await manager.title(tracked.id, exec.signal)
       return {
         pageId: tracked.id,
         url: resolved.url,

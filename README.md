@@ -67,6 +67,7 @@ All tunables are plugin config — set them in your profile's `cordis.patch.yml`
     viewportWidth: 1280
     viewportHeight: 800
     navigationTimeoutMs: 15000
+    operationTimeoutMs: 30000
     actionTimeoutMs: 5000
     screenshotDir: .dsh-preview
     maxReadChars: 20000
@@ -87,6 +88,7 @@ All tunables are plugin config — set them in your profile's `cordis.patch.yml`
 - Headless rendering differs from a real desktop browser: pointer lock, some GPU codepaths, and OS dialogs may behave differently. The bundled skill instructs the agent to say so when it matters.
 - No vision description yet: screenshots are for humans; machine verification goes through `browser_read`/`browser_console`. Automatic screenshot→text description through your existing dsh model routes is on the roadmap.
 - One shared browser process per dsh process; pages are cheap, but parallel agents share it.
+- A shared-browser step that exceeds `operationTimeoutMs` (for example a stuck `newPage`) recycles the browser: pages opened before it are gone, and the call says so so the agent can retry.
 
 ## Development
 
