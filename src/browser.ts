@@ -162,7 +162,15 @@ export class BrowserManager {
         await page.goto(url, { timeout: timeoutMs, waitUntil: 'domcontentloaded' })
       }
     } catch (err) {
-      await page.close().catch(() => { /* already closed by abort or crash; nothing left to release */ })
+      // page.close() has no timeout either, so bound the cleanup: a failed open
+      // must not stay pending on a wedged browser. A hard timeout recycles the
+      // browser; the load error is still what the caller needs.
+      await this.hardStep(
+        'closing the page after a failed load',
+        launched.generation,
+        page.close(),
+        signal,
+      ).catch(() => { /* already closed, aborted, or recycled; nothing left to release */ })
       throw signal.aborted ? new Error('cancelled while loading the page') : err
     }
     this.throwIfDisposed()
@@ -211,7 +219,12 @@ export class BrowserManager {
   async title(pageId: string | undefined, signal: AbortSignal): Promise<string> {
     throwIfAborted(signal)
     const tracked = this.get(pageId)
-    return this.hardStep('reading the page title', this.generation, tracked.page.title(), signal)
+    const generation = this.generation
+    const title = await this.hardStep('reading the page title', generation, tracked.page.title(), signal)
+    // A concurrent hard timeout can recycle the browser while this read is
+    // pending; do not hand back a title for a page that no longer exists.
+    this.assertGeneration(generation)
+    return title
   }
 
   /**
